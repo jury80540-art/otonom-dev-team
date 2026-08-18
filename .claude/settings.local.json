@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/ABDURRAHMANELŞAVVAF/.claude/**)",
+      "WebFetch(domain:www.myskillos.com)",
+      "Bash(docker compose *)",
+      "Bash(docker --version)",
+      "Bash(docker run *)",
+      "Bash(echo \"---EXIT:$?---\")"
+    ]
+  }
+}

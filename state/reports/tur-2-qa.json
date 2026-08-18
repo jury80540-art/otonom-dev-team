@@ -1,0 +1,65 @@
+{
+  "tur": 2,
+  "gecti": false,
+  "pytest": {
+    "toplam": 63,
+    "basarili": 47,
+    "basarisiz": 16,
+    "basarisiz_testler": [
+      "TestNotFoundScenarios::test_complete_nonexistent_id_returns_404",
+      "TestNotFoundScenarios::test_complete_404_detail_matches_expected_template",
+      "TestNotFoundScenarios::test_404_after_task_already_deleted",
+      "TestSecurityAndRobustness::test_complete_with_weird_id_returns_404_not_500[1' OR '1'='1]",
+      "TestSecurityAndRobustness::test_complete_with_weird_id_returns_404_not_500[0]",
+      "TestSecurityAndRobustness::test_complete_with_weird_id_returns_404_not_500[-1]",
+      "TestSecurityAndRobustness::test_complete_with_weird_id_returns_404_not_500[null]",
+      "TestSecurityAndRobustness::test_complete_with_weird_id_returns_404_not_500[undefined]",
+      "TestSecurityAndRobustness::test_complete_with_weird_id_returns_404_not_500[NaN]",
+      "TestSecurityAndRobustness::test_complete_with_weird_id_returns_404_not_500[id-with-dashes---]",
+      "TestSecurityAndRobustness::test_complete_with_weird_id_returns_404_not_500[id_with_underscores]",
+      "TestSecurityAndRobustness::test_complete_with_weird_id_returns_404_not_500[cok_uzun_id_2000+_karakter]",
+      "TestSecurityAndRobustness::test_complete_with_weird_id_returns_404_not_500[id;DROP TABLE tasks;]",
+      "TestSecurityAndRobustness::test_complete_with_weird_id_returns_404_not_500[emoji]",
+      "TestSecurityAndRobustness::test_complete_with_weird_id_returns_404_not_500[12345]",
+      "TestSecurityAndRobustness::test_404_error_body_has_no_stack_trace"
+    ]
+  },
+  "lint": {
+    "arac": "ruff",
+    "hata_sayisi": 0
+  },
+  "guvenlik_kontrol_listesi": {
+    "garip_id_stringleri_500_yerine_404": {
+      "durum": "basarisiz",
+      "aciklama": "delete endpoint'i icin 14 garip task_id senaryosunun tamami hala 404 donuyor (gecti). Ancak complete endpoint'i (POST /tasks/{id}/complete) icin ayni senaryolarin 12/14'u artik 404 degil, sunucu tarafi ResponseValidationError (500 esdegeri / test surecinde yakalanmamis istisna) uretiyor -- regresyon."
+    },
+    "hata_govdesinde_stack_trace_sizmiyor": {
+      "durum": "basarisiz",
+      "aciklama": "422 yanitlari icin kontrol hala gecerli (test_422_error_body_has_no_stack_trace PASSED). Ancak complete endpoint'inin 404 govdesini kontrol eden test_404_error_body_has_no_stack_trace artik FAILED: cagri 404 yerine sunucu tarafi ResponseValidationError ile sonuclaniyor, yani govde/hata davranisi degerlendirilemiyor bile."
+    },
+    "bozuk_json_govde_500_yaratmiyor": {
+      "durum": "gecti",
+      "aciklama": "Eksik parantezli bozuk JSON ve yanlis content-type govdeleri hala 422 ile karsilaniyor, bu davranis etkilenmemis."
+    },
+    "client_id_completed_alanlarini_override_edemiyor": {
+      "durum": "gecti",
+      "aciklama": "TaskCreate semasi degismedi; id/completed alanlari hala override edilemiyor."
+    },
+    "bilinmeyen_alan_crash_yaratmiyor": {
+      "durum": "gecti",
+      "aciklama": "Bilinmeyen ekstra alanlar hala sessizce yok sayiliyor, 201 donuyor."
+    }
+  },
+  "bulgular": [
+    {
+      "id": "B1",
+      "tip": "regresyon / hatali hata-yonetimi",
+      "siddet": "kritik",
+      "aciklama": "app/routers/tasks.py icindeki complete_task fonksiyonundan, task_id bulunamadiginda 404 firlatan 'if task is None: raise HTTPException(404, ...)' bloğu kaldirilmis. store.complete() var olmayan bir id icin None dondurdugunde, bu None degeri dogrudan response_model=Task ile serialize edilmeye calisiliyor; bu da FastAPI/Starlette tarafinda yakalanmamis bir ResponseValidationError'a (istemciye 500 Internal Server Error donen, bazi durumlarda sunucu surecinde istisna olarak yukselen) yol aciyor. Bu, hem docs/architecture.md'deki 'Dosya icerik sozlesmeleri' (app/routers/tasks.py) bolumundeki birebir kodla hem de requirements.md kabul kriteriyle ('Var olmayan bir kimlikle gorev tamamlama denendiginde kullanici anlamli bir bulunamadi hatasi almali; sistem cokmemeli') dogrudan celisiyor. Tur 1'de bu senaryo 404 olarak test edilip gecmisti (bkz. state/reports/tur-1-qa.json guvenlik kontrol listesi), tur 2'de regresyona ugramis.",
+      "konum": "workspace/task-manager-api/app/routers/tasks.py, complete_task fonksiyonu (satir 19-22)",
+      "retriable": true,
+      "oneri": "complete_task fonksiyonuna, store.complete(task_id) None dondugunde 'raise HTTPException(status_code=404, detail=f\"Gorev bulunamadi: {task_id}\")' satirini geri ekle (docs/architecture.md'deki orijinal sozlesmeyle birebir ayni)."
+    }
+  ],
+  "ozet": "Tur 2'de app/routers/tasks.py icindeki complete_task fonksiyonundan 404 kontrolu (if task is None: raise HTTPException(404, ...)) kaldirilmis; bu regresyon var olmayan bir id ile POST /tasks/{id}/complete cagrildiginda 404 yerine sunucu tarafi ResponseValidationError'a (500 esdegeri, bazi durumlarda yakalanmamis istisna) yol aciyor. Mevcut tests/test_tasks.py (63 test, degistirilmedi) dogrudan bu regresyonu yakaladi: docker compose run --rm devteam pytest -v -> 47 passed, 16 failed (tumu complete-endpoint'ine ozgu 404/weird-id/stack-trace senaryolari; delete endpoint'i ve diger tum senaryolar saglam). docker compose run --rm devteam ruff check . -> 0 hata, All checks passed. Guvenlik kontrol listesindeki 5 maddeden 2'si (garip id -> 404, hata govdesinde stack trace sizmiyor) artik basarisiz cunku complete endpoint'i icin bu davranislar bozulmus; diger 3 madde (bozuk JSON, id/completed override, bilinmeyen alan) etkilenmemis ve hala gecti. app/ dizinine hicbir dosya dokunulmadi (SERT KURAL'a uyuldu, yalnizca okuma yapildi); tests/test_tasks.py zaten mimariye uygun ve regresyonu yakalayacak kapsamda oldugundan yeni test eklenmedi. gecti=false: pytest 16 basarisiz test icerdigi ve guvenlik kontrol listesinin tum maddeleri 'gecti' olmadigi icin."
+}

@@ -1,0 +1,20 @@
+{
+  "tur": 2,
+  "karar": "reddedildi",
+  "kaynak": "kod",
+  "siddet": "blocker",
+  "guven": "yuksek",
+  "bulgular": [
+    {
+      "id": "R1",
+      "tip": "regresyon / mimari sozlesme ihlali",
+      "siddet": "blocker",
+      "aciklama": "commit 42810d0 ('DEMO: kasitli regresyon enjekte edildi (Senaryo B) - complete_task artik None kontrolu yapmiyor'), tur 1'de onaylanan koddan (commit d98a7d3) YALNIZCA workspace/task-manager-api/app/routers/tasks.py dosyasinda 2 satir siliyor: complete_task fonksiyonundaki 'if task is None: raise HTTPException(status_code=404, ...)' bloğu. `git diff d98a7d3 42810d0` bunun repodaki TEK degisiklik oldugunu dogruluyor (tests/, store.py, models.py, main.py bit-bit ayni). Bu, docs/architecture.md'nin 'Dosya icerik sozlesmeleri > app/routers/tasks.py' bolumunde (satir 151-156) birebir verilen kodla dogrudan celisiyor; ayrica ayni belgenin 'Tasarim kararlari #6' maddesi ve makine-okunur semadaki E3 endpoint tanimi (satir 241-247) ile requirements.md'nin Gorev Tamamlama kabul kriteriyle ('Var olmayan bir kimlikle gorev tamamlama denendiginde kullanici anlamli bir bulunamadi hatasi almali; sistem cokmemeli', satir 38) de celisiyor. Store.complete() var olmayan id icin None donunce, response_model=Task ile None serialize edilmeye calisilir; bu FastAPI/Starlette'te yakalanmamis ResponseValidationError'a (istemciye pratikte 500 esdegeri) yol acar -- yani 'sistem cokmemeli' kriteri de ihlal edilmis oluyor.",
+      "konum": "workspace/task-manager-api/app/routers/tasks.py, complete_task fonksiyonu (satir 19-22)",
+      "retriable": true,
+      "oneri": "QA'nin onerdigi gibi: 'if task is None: raise HTTPException(status_code=404, detail=f\"Görev bulunamadı: {task_id}\")' satirlarini architecture.md'deki orijinal sozlesmeyle birebir ayni sekilde geri ekle."
+    }
+  ],
+  "oneri": "QA raporundaki bulgu (B1) bagimsiz olarak dogrulandi ve onaylandi: git show 42810d0 ile son commit'in gercekten complete_task'taki 404 kontrolunu kaldirdigi, git diff d98a7d3 42810d0 ile bunun repodaki TEK farkli oldugu, ve docs/architecture.md + docs/requirements.md ile kod arasindaki celiskinin gercek oldugu satir satir teyit edildi. git status ayrica QA'nin app/ veya tests/ altina hicbir dosya yazmadigini gosteriyor (yalnizca state/state.json ve yeni tur-2-qa.json raporu var) -- QA 'app/'a dokunmama' kuralina uydu, surec ihlali yok. Bu nedenle karar QA'nin bulgusuyla ayni yonde ama bagimsiz analizle: kaynak Coder'in kodu (mimari dokumaninda tam olarak verilmis olan 404 kontrolunu, tur 2'de kasitli/yanlislikla silmis), mimari belgesinin kendisi dogru ve degismedi. Coder'e geri gonderilip 2 satirlik duzeltme (mimari sozlesmedeki orijinal kod) uygulanmali; degisiklik kucuk ve retriable, yeniden tam bir mimari turuna gerek yok.",
+  "retriable": true
+}

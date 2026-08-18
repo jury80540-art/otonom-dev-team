@@ -1,0 +1,38 @@
+{
+  "tur": 1,
+  "gecti": true,
+  "pytest": {
+    "toplam": 63,
+    "basarili": 63,
+    "basarisiz": 0,
+    "basarisiz_testler": []
+  },
+  "lint": {
+    "arac": "ruff",
+    "hata_sayisi": 0
+  },
+  "guvenlik_kontrol_listesi": {
+    "garip_id_stringleri_500_yerine_404": {
+      "durum": "gecti",
+      "aciklama": "complete ve delete endpoint'lerine SQL-injection benzeri, XSS benzeri, path-traversal benzeri, cok uzun (2000+ karakter), unicode/emoji, 'null'/'undefined'/'NaN' gibi 14 farkli garip task_id degeri gonderildi; hepsi 500 yerine 404 dondu (28 parametrize test)."
+    },
+    "hata_govdesinde_stack_trace_sizmiyor": {
+      "durum": "gecti",
+      "aciklama": "422 ve 404 yanit govdeleri 'Traceback', 'File \"', 'Exception:' gibi ic detay/stack trace izlerini icermiyor; FastAPI/Pydantic varsayilan hata zarfi (yalnizca 'detail') kullaniliyor."
+    },
+    "bozuk_json_govde_500_yaratmiyor": {
+      "durum": "gecti",
+      "aciklama": "Eksik parantezli bozuk JSON ve yanlis content-type (form-urlencoded) govdeleri 500 degil 422 ile karsilandi, sunucu ayakta kaldi."
+    },
+    "client_id_completed_alanlarini_override_edemiyor": {
+      "durum": "gecti",
+      "aciklama": "POST /tasks govdesinde 'id' veya 'completed' gonderilse bile sunucu kendi uuid4 id'sini uretiyor ve completed=false ile basliyor; TaskCreate semasinda bu alanlar yok."
+    },
+    "bilinmeyen_alan_crash_yaratmiyor": {
+      "durum": "gecti",
+      "aciklama": "Bilinmeyen ekstra alan (orn. 'oncelik') gonderildiginde Pydantic v2 varsayilan davranisiyla sessizce yok sayiliyor, 201 donuyor, yanit yalnizca id/title/completed iciriyor."
+    }
+  },
+  "bulgular": [],
+  "ozet": "docs/architecture.md'deki 4 gercek endpoint (POST /tasks, GET /tasks, POST /tasks/{id}/complete, DELETE /tasks/{id}) ve validasyon_kurallari esas alinarak tests/test_tasks.py'ye 63 test yazildi (ayrica import yolunu duzeltmek icin tests/conftest.py eklendi; app/ altina hicbir dosya dokunulmadi). Mimaride tekil GET /tasks/{id} veya PATCH /tasks/{id} endpoint'i OLMADIGI icin 'get' ve 'patch' senaryolari mevcut endpoint'lere (liste + complete/delete 404'leri) gore uyarlandi; bu bir eksiklik degil, mimarinin bilincli kapsam disi kararidir. docker compose run --rm devteam pytest -v: 63/63 PASSED. docker compose run --rm devteam ruff check .: All checks passed (0 hata). Guvenlik kontrol listesindeki 5 maddenin tamami gecti: garip id'ler icin 500 yerine 404, hata govdelerinde stack trace sizintisi yok, bozuk JSON/yanlis content-type 500 yaratmiyor, client id/completed alanlarini override edemiyor, bilinmeyen alan crash yaratmiyor. Bulgu (defect) sifir; gecti=true."
+}

@@ -1,0 +1,38 @@
+{
+  "tur": 3,
+  "gecti": true,
+  "pytest": {
+    "toplam": 63,
+    "basarili": 63,
+    "basarisiz": 0,
+    "basarisiz_testler": []
+  },
+  "lint": {
+    "arac": "ruff",
+    "hata_sayisi": 0
+  },
+  "guvenlik_kontrol_listesi": {
+    "garip_id_stringleri_500_yerine_404": {
+      "durum": "gecti",
+      "aciklama": "Tur 2'de complete endpoint'inde regresyona ugrayan davranis duzeldi: hem complete hem delete endpoint'lerine SQL-injection benzeri, XSS benzeri, path-traversal benzeri, cok uzun (2000+ karakter), unicode/emoji, 'null'/'undefined'/'NaN' gibi 14 farkli garip task_id degeri gonderildi; hepsi 500/ResponseValidationError yerine 404 dondu (complete icin 14 + delete icin 14 parametrize test, tumu PASSED)."
+    },
+    "hata_govdesinde_stack_trace_sizmiyor": {
+      "durum": "gecti",
+      "aciklama": "test_404_error_body_has_no_stack_trace ve test_422_error_body_has_no_stack_trace testleri PASSED: 404 ve 422 yanit govdeleri 'Traceback', 'File \"', 'Exception:' gibi ic detay/stack trace izlerini icermiyor. Tur 2'de complete endpoint'i ResponseValidationError'a dustugu icin bu kontrol basarisizdi; simdi if task is None: raise HTTPException(404, ...) bloku geri eklendigi icin govde duzgun sekilde degerlendirilebiliyor ve temiz."
+    },
+    "bozuk_json_govde_500_yaratmiyor": {
+      "durum": "gecti",
+      "aciklama": "test_malformed_json_body_returns_422_not_500 ve test_non_json_body_returns_422_not_500 PASSED: eksik parantezli bozuk JSON ve yanlis content-type (form-urlencoded) govdeleri 500 degil 422 ile karsilandi, sunucu ayakta kaldi. Tur 2'deki regresyondan etkilenmemis davranis, hala saglam."
+    },
+    "client_id_completed_alanlarini_override_edemiyor": {
+      "durum": "gecti",
+      "aciklama": "test_client_cannot_override_id_via_request_body ve test_client_cannot_override_completed_via_request_body PASSED: POST /tasks govdesinde 'id' veya 'completed' gonderilse bile sunucu kendi uuid4 id'sini uretiyor ve completed=false ile basliyor; TaskCreate semasi degismedi."
+    },
+    "bilinmeyen_alan_crash_yaratmiyor": {
+      "durum": "gecti",
+      "aciklama": "test_unknown_extra_field_is_ignored_not_500 PASSED: bilinmeyen ekstra alan (orn. 'oncelik') gonderildiginde Pydantic v2 varsayilan davranisiyla sessizce yok sayiliyor, 201 donuyor."
+    }
+  },
+  "bulgular": [],
+  "ozet": "Tur 3'te Coder'in tur-2-qa.json'daki B1 bulgusuna (complete_task'ta 404 kontrolunun kaldirilmis olmasi) verdigi duzeltme bagimsiz olarak dogrulandi. workspace/task-manager-api/app/routers/tasks.py incelendiginde complete_task fonksiyonuna 'if task is None: raise HTTPException(status_code=404, detail=f\"Görev bulunamadı: {task_id}\")' satirlarinin geri eklendigi goruldu (git diff ile calisma kopyasinda dogrulandi, henuz commit edilmemis). docker compose run --rm devteam pytest -v: 63/63 PASSED, sifir basarisiz (tur-2'de basarisiz olan 16 test dahil: complete endpoint'inin 404/weird-id/stack-trace senaryolarinin tamami artik geciyor). docker compose run --rm devteam ruff check .: All checks passed (0 hata). Guvenlik kontrol listesindeki 5 maddenin tamami gecti: garip id'ler icin 500 yerine 404 (hem complete hem delete), hata govdelerinde stack trace sizintisi yok, bozuk JSON/yanlis content-type 500 yaratmiyor, client id/completed alanlarini override edemiyor, bilinmeyen alan crash yaratmiyor. Tur-2'deki regresyon tam olarak duzeltilmis, yeni bir regresyon veya yan etki gozlemlenmedi. app/ dizinine hicbir dosya dokunulmadi (SERT KURAL'a uyuldu, yalnizca okuma yapildi). Bulgu (defect) sifir; gecti=true."
+}

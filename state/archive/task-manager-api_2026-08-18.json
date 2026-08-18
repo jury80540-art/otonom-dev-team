@@ -1,0 +1,26 @@
+{
+  "proje_id": "task-manager-api",
+  "kullanici_istegi": "Görev ekleme, listeleme, tamamlama ve silme özellikleri olan bir REST API'si",
+  "olusturulma_tarihi": "2026-08-18T00:00:00Z",
+  "guncelleme_tarihi": "2026-08-18T00:30:00Z",
+  "mevcut_asama": "tamamlandi",
+  "tur_sayisi": 3,
+  "max_tur": 5,
+  "gecmis": [
+    {"tur": 1, "ajan": "product-owner", "cikti_ozeti": "4 özellik, 15 kabul kriteri belirlendi.", "durum": "tamamlandi"},
+    {"tur": 1, "ajan": "sistem-mimari", "cikti_ozeti": "4 endpoint tasarlandı, veri modeli ve klasör yapısı belirlendi.", "durum": "tamamlandi"},
+    {"tur": 1, "ajan": "coder", "cikti_ozeti": "İlk üretim tamamlandı, import sağlık kontrolü OK.", "durum": "tamamlandi"},
+    {"tur": 1, "ajan": "qa-tester", "cikti_ozeti": "63/63 test PASSED, ruff 0 hata. gecti:true.", "durum": "tamamlandi"},
+    {"tur": 1, "ajan": "code-reviewer", "cikti_ozeti": "ONAYLANDI, guven:yuksek.", "durum": "tamamlandi"},
+    {"tur": 2, "ajan": "coder (demo-regresyon)", "cikti_ozeti": "DEMO: complete_task'taki 404 kontrolü kasıtlı kaldırıldı (Senaryo B, commit 42810d0).", "durum": "tamamlandi"},
+    {"tur": 2, "ajan": "qa-tester", "cikti_ozeti": "16/63 test FAILED. Regresyonu bağımsız olarak tespit etti, kök nedeni doğru teşhis etti. gecti:false.", "durum": "tamamlandi"},
+    {"tur": 2, "ajan": "code-reviewer", "cikti_ozeti": "REDDEDİLDİ, kaynak:kod, siddet:blocker, guven:yuksek. git diff ile bağımsız doğrulandı.", "durum": "tamamlandi"},
+    {"tur": 2, "ajan": "coder", "cikti_ozeti": "Düzeltme: 404 kontrolü geri eklendi (sadece R1 bulgusu, kapsam sürüklenmedi).", "durum": "tamamlandi"},
+    {"tur": 3, "ajan": "qa-tester", "cikti_ozeti": "63/63 test PASSED, ruff 0 hata. Düzeltme bağımsız doğrulandı. gecti:true.", "durum": "tamamlandi"},
+    {"tur": 3, "ajan": "code-reviewer", "cikti_ozeti": "ONAYLANDI, guven:yuksek. Nihai teslim.", "durum": "tamamlandi"}
+  ],
+  "son_karar": {"karar": "onaylandi", "kaynak": null, "siddet": null, "guven": "yuksek", "retriable": null},
+  "sonraki_ajan": null,
+  "yonlendirme_gerekcesi": "Tur 3'te Reviewer nihai onayı verdi; tur_sayisi(3) < max_tur(5), döngü başarıyla tamamlandı.",
+  "eskalasyon": null
+}

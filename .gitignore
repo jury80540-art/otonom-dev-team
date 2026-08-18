@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Bu klasörün kapsamı dışında: kişisel ders notu materyalleri, proje teslimine dahil değil
+ders-materyalleri/
+
+# Yerel oturuma özel Claude Code izin ayarları — paylaşılmaz
+.claude/settings.local.json
+
+# Sunum repoya dahil edilmiyor (talep uzerine)
+sunum/

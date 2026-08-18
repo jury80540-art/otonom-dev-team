@@ -1,0 +1,10 @@
+services:
+  devteam:
+    build:
+      context: ./workspace/task-manager-api
+      dockerfile: ../../docker/Dockerfile
+    volumes:
+      - ./workspace/task-manager-api:/app
+    working_dir: /app
+    ports:
+      - "8000:8000"
